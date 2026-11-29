@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель студии — RE:Voice Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:24px}
+form.f{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 110px;gap:12px}.three{display:grid;grid-template-columns:1fr 1fr 110px;gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--rec)}
+.trow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.item{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.item:first-child{border-top:0}.item img,.item .ph{width:46px;height:69px;object-fit:cover;border-radius:6px;background:var(--line)}
+.item .grow{flex:1;min-width:180px}.item small{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:14px}
+progress{width:100%;height:10px;accent-color:var(--rec)}.login{max-width:360px;margin:60px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="/"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>RE:Voice Studio</a><nav><a href="/">На сайт</a><button class="btn sm" id="out" hidden>Выйти</button></nav></header>
+<div class="box login" id="login" hidden>
+  <h2 class="t">Вход для студии</h2>
+  <form class="f" id="lf"><label>Пароль<input type="password" id="pw" autocomplete="current-password" required></label><p class="err" id="lerr"></p><button class="btn rec">Войти</button></form>
+</div>
+<main id="panel" hidden>
+  <div class="box">
+    <h2 class="t" id="ftitle">Добавить фильм</h2>
+    <form class="f" id="form">
+      <label>Название<input type="text" id="title" required maxlength="100" placeholder="Например: Воин (2011) / Warrior"></label>
+      <label>Описание<textarea id="desc" rows="4" maxlength="1500"></textarea></label>
+      <div class="two"><label>Режиссёр<input type="text" id="director" maxlength="150"></label><label>Год<input type="number" id="year" min="1900" max="2100"></label></div>
+      <label>Актёры <span class="hint">(через запятую)</span><input type="text" id="actors" maxlength="500"></label>
+      <div class="three">
+        <label>Тип<select id="type"><option value="film">Фильм</option><option value="serial">Сериал</option><option value="cartoon">Мультфильм</option><option value="anime">Аниме</option></select></label>
+        <label>Страна<input type="text" id="country" maxlength="60" placeholder="США"></label>
+        <label>Оценка <span class="hint">(0–100)</span><input type="number" id="rating" min="0" max="100"></label>
+      </div>
+      <label>Жанры <span class="hint">(через запятую: боевик, драма)</span><input type="text" id="genres"></label>
+      <label class="chk"><input type="checkbox" id="ours"> Наш дубляж (попадёт в раздел «Наш дубляж»)</label>
+      <label class="chk"><input type="checkbox" id="featured"> Показывать в блоке «Мы рекомендуем»</label>
+      <label class="chk"><input type="checkbox" id="upc"> Фильм ещё не вышел (на сайте будут только трейлеры, блок «Скоро на сайте»)</label>
+      <label id="lrel" hidden>Дата выхода<input type="date" id="release"></label>
+      <label>Постер <span class="hint" id="hp">(JPG, PNG или WebP, лучше 2:3)</span><input type="file" id="poster" accept="image/*"></label>
+      <label id="lvid">Фильм <span class="hint" id="hv">(MP4 H.264 или H.265 до 4K, любой размер)</span><input type="file" id="video" accept="video/*"></label>
+      <label id="ldub">Дорожка дубляжа <span class="hint">(необязательно: MP3, WAV или M4A той же длительности, что и фильм)</span><input type="file" id="dub" accept="audio/*"></label>
+      <div><b style="font-size:14px">Трейлеры</b> <span class="hint">можно несколько</span>
+        <div class="chips" id="oldtr" style="margin:8px 0"></div><div id="trows" style="display:grid;gap:8px;margin-top:8px"></div>
+        <button class="btn sm" type="button" id="addtr" style="margin-top:8px">Добавить трейлер</button></div>
+      <progress id="prog" max="100" value="0" hidden></progress>
+      <p class="err" id="err" role="alert"></p>
+      <div style="display:flex;gap:10px"><button class="btn rec" id="save">Сохранить</button><button class="btn" type="button" id="cancel" hidden>Отмена</button></div>
+    </form>
+  </div>
+  <div class="box"><h2 class="t">Каталог</h2><div id="list"></div></div>
+  <div class="box">
+    <h2 class="t">Страницы и ссылки</h2>
+    <form class="f" id="sform">
+      <label>О нас <span class="hint">(показывается в разделе «О нас»)</span><textarea id="s_about" rows="3"></textarea></label>
+      <label>Наша команда <span class="hint">(по одной строке: имя и роль)</span><textarea id="s_team" rows="4"></textarea></label>
+      <label>Контакты<textarea id="s_contacts" rows="3"></textarea></label>
+      <label>Эл. почта<input type="text" id="s_email"></label>
+      <label>Telegram <span class="hint">(ссылка, начинается с https://)</span><input type="text" id="s_telegram"></label>
+      <label>ВКонтакте<input type="text" id="s_vk"></label>
+      <label>YouTube<input type="text" id="s_youtube"></label>
+      <label>Ссылка «Поддержать студию» <span class="hint">(донаты, Boosty и т. п.)</span><input type="text" id="s_donate"></label>
+      <p class="err" id="serr" role="status"></p>
+      <div><button class="btn rec">Сохранить страницы</button></div>
+    </form>
+  </div>
+</main>
+</div>
+<script>
+const $=i=>document.getElementById(i);let films=[],editId=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TXT=['title','desc','director','year','actors','type','country','rating','genres','release'],CHK=['ours','featured'],SK=['about','team','contacts','email','telegram','vk','youtube','donate'];
+async function api(u,o){const r=await fetch(u,o);if(r.status===401&&u!=='/api/login'){show(false);throw new Error('Нужен вход')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Ошибка');return j}
+function show(ok){$('login').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!ok}
+async function start(){const m=await (await fetch('/api/me')).json();show(m.admin);if(m.admin){load();loadSettings()}}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';
+  try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});$('pw').value='';start()}catch(x){$('lerr').textContent=x.message}};
+$('out').onclick=async()=>{await fetch('/api/logout',{method:'POST'});show(false)};
+async function load(){films=await api('/api/films');list()}
+function list(){
+  $('list').innerHTML=films.length?films.map(f=>`<div class="item">${f.poster?`<img src="${esc(f.poster)}" alt="">`:'<div class="ph"></div>'}
+    <div class="grow"><b>${esc(f.title)}</b><br><small>${f.upcoming?'Скоро':'Вышел'} · трейлеров: ${f.trailers.length}${f.dub?' · есть дубляж':''}${f.featured?' · рекомендуем':''}</small></div>
+    <button class="btn sm" data-e="${f.id}">Изменить</button><button class="btn sm" data-d="${f.id}">Удалить</button></div>`).join(''):'<p class="hint">Фильмов пока нет.</p>';
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(films.find(f=>f.id===b.dataset.e)));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const f=films.find(x=>x.id===b.dataset.d);
+    if(!confirm('Удалить «'+f.title+'» вместе со всеми файлами?'))return;await api('/api/films/'+f.id,{method:'DELETE'});load()});
+}
+function toggleUp(){const u=$('upc').checked;$('lrel').hidden=!u;$('lvid').hidden=u;$('ldub').hidden=u}
+$('upc').onchange=toggleUp;
+function addRow(){const r=document.createElement('div');r.className='trow';
+  r.innerHTML='<input type="file" accept="video/*" aria-label="Файл трейлера"><input type="text" placeholder="Название трейлера" maxlength="80" aria-label="Название трейлера"><button class="btn sm" type="button" aria-label="Убрать">×</button>';
+  r.querySelector('button').onclick=()=>r.remove();$('trows').appendChild(r)}
+$('addtr').onclick=addRow;
+function reset(){editId=null;$('form').reset();$('trows').innerHTML='';$('oldtr').innerHTML='';$('ftitle').textContent='Добавить фильм';$('cancel').hidden=true;$('err').textContent='';$('prog').hidden=true;
+  $('hp').textContent='(JPG, PNG или WebP, лучше 2:3)';$('hv').textContent='(MP4 H.264 или H.265 до 4K, любой размер)';toggleUp()}
+function edit(f){reset();editId=f.id;$('ftitle').textContent='Изменить: '+f.title;$('cancel').hidden=false;
+  TXT.forEach(k=>{$(k).value=k==='genres'?f.genres.join(', '):(f[k]||'')});CHK.forEach(k=>$(k).checked=!!f[k]);$('upc').checked=f.upcoming;toggleUp();
+  $('hp').textContent=f.poster?'(загружен; выберите файл, чтобы заменить)':'';$('hv').textContent=f.video?'(загружен; выберите файл, чтобы заменить)':'';
+  $('oldtr').innerHTML=f.trailers.map(t=>`<span class="chip">${esc(t.title)}<button class="btn sm" type="button" data-t="${t.id}" aria-label="Удалить трейлер">×</button></span>`).join('');
+  $('oldtr').querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await api('/api/films/'+f.id+'/trailers/'+b.dataset.t,{method:'DELETE'});await load();edit(films.find(x=>x.id===f.id))});
+  scrollTo({top:0,behavior:'smooth'})}
+$('cancel').onclick=reset;
+function send(url,fd){return new Promise((ok,fail)=>{const x=new XMLHttpRequest();x.open('POST',url);
+  x.upload.onprogress=e=>{if(e.lengthComputable)$('prog').value=e.loaded/e.total*100};
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status<300?ok(j):fail(new Error(j.error||'Ошибка '+x.status))};
+  x.onerror=()=>fail(new Error('Нет связи с сервером'));x.send(fd)})}
+$('form').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+  const fd=new FormData(),up=$('upc').checked;
+  TXT.forEach(k=>fd.append(k,$(k).value));CHK.forEach(k=>fd.append(k,String($(k).checked)));fd.append('upcoming',String(up));
+  [['poster','poster'],['video','video'],['dub','dub']].forEach(([k,id])=>{const f=$(id).files[0];if(f&&!(up&&k!=='poster'))fd.append(k,f)});
+  document.querySelectorAll('#trows .trow').forEach(r=>{const f=r.querySelector('input[type=file]').files[0];if(f){fd.append('trailers',f);fd.append('trailerTitles',r.querySelector('input[type=text]').value)}});
+  $('save').disabled=true;$('prog').value=0;$('prog').hidden=false;
+  try{await send(editId?'/api/films/'+editId:'/api/films',fd);reset();await load()}
+  catch(x){$('err').textContent=x.message;if(x.message==='Нужен вход')show(false)}
+  $('save').disabled=false};
+async function loadSettings(){const s=await api('/api/settings');SK.forEach(k=>$('s_'+k).value=s[k]||'')}
+$('sform').onsubmit=async e=>{e.preventDefault();const b={};SK.forEach(k=>b[k]=$('s_'+k).value);
+  try{await api('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});$('serr').textContent='Сохранено.'}catch(x){$('serr').textContent=x.message}};
+start();
+</script>
+</body>
+</html>
